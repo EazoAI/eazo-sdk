@@ -103,6 +103,17 @@ The app checks this list before sending a request; unsupported methods fail imme
 | `notifications.unsubscribe` | — | `{ subscribed: boolean }` | Opt the current user out. Idempotent. Same fall-back semantics as `subscribe`. |
 | `notifications.isSubscribed` | — | `{ subscribed: boolean }` | Read the current subscription state without side effects. Same fall-back semantics — `NOT_SUPPORTED` resolves `{ subscribed: false }`. |
 
+### App actions
+
+Hosts that support creator actions advertise `agentActions.available` and
+`agentActions.submit`. Availability takes no arguments and returns
+`{ available: boolean }` for the current signed-in Creator and embedded App.
+Submit accepts `{ message: string, eventId: string }` (1–2,000 characters and
+a UUID) and returns `{ status: "accepted", eventId: string }` once queued.
+The host binds the request to the verified frame's App. Creator resolves and
+authorizes the source chat server-side. Shared and standalone views without
+host support hide the control. The SDK does not fall back to a direct API call.
+
 ### Events
 
 | `name` | `data` | Trigger |
