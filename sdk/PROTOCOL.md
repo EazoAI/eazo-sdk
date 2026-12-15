@@ -105,14 +105,18 @@ The app checks this list before sending a request; unsupported methods fail imme
 
 ### App actions
 
-Hosts that support creator actions advertise `agentActions.available` and
-`agentActions.submit`. Availability takes no arguments and returns
-`{ available: boolean }` for the current signed-in Creator and embedded App.
-Submit accepts `{ message: string, eventId: string }` (1–2,000 characters and
-a UUID) and returns `{ status: "accepted", eventId: string }` once queued.
-The host binds the request to the verified frame's App. Creator resolves and
-authorizes the source chat server-side. Shared and standalone views without
-host support hide the control. The SDK does not fall back to a direct API call.
+Hosts advertise `agentActions.available` and `agentActions.submit`. The optional
+`agentActions.context` capability flag allows model context. Probe with
+`agentActions.isAvailable({ requireContext: true })` for actions that need it.
+Availability returns `{ available: boolean }`. Submit accepts a UUID `eventId`,
+a visible `message` (1–2,000 Unicode code points after trimming) and optional
+`context` (up to 8,000 code points). Context is untrusted model input. Never
+include secrets. Unsupported hosts reject context without forwarding it.
+The host binds the verified App and signed-in account. The server chooses the
+owner’s source Chat or the authorized viewer’s main Chat. Shared submissions
+require host confirmation. A matching `{ status: "accepted", eventId }` means
+queued. Standalone pages without a host cannot submit. Never retry automatically
+after a timeout.
 
 ### Events
 
