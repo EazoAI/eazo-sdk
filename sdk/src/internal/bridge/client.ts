@@ -2,6 +2,7 @@ import {
   BridgeErrorObject,
   CHANNEL,
   HELLO_TIMEOUT_MS,
+  AGENT_ACTIONS_SUBMIT,
   REQUEST_TIMEOUT_MS,
   VERSION,
   type HelloEnvelope,
@@ -142,7 +143,7 @@ export class BridgeClient {
         if (this.pending.delete(id)) {
           reject(new BridgeErrorObject("TIMEOUT", `Bridge request ${fn} timed out`));
         }
-      }, REQUEST_TIMEOUT_MS);
+      }, fn === AGENT_ACTIONS_SUBMIT ? 60_000 : REQUEST_TIMEOUT_MS);
 
       this.pending.set(id, {
         resolve: (data) => resolve(data as T),

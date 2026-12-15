@@ -59,3 +59,24 @@ it("probes owner eligibility and returns a matching acceptance receipt", async (
   expect(await submission).toEqual(receipt);
   expect(JSON.parse(sent.mock.lastCall![0]).args).toEqual(input);
 });
+
+it("sends model context separately when supported", async () => {
+  const available = agentActions.isAvailable({ requireContext: true });
+  hello([AGENT_ACTIONS_AVAILABLE, AGENT_ACTIONS_SUBMIT, "agentActions.context"]);
+  await reply(AGENT_ACTIONS_AVAILABLE, { available: true });
+  expect(await available).toBe(true);
+  const args = { ...input, context: '{"item":123}' };
+  const request = agentActions.submit(args);
+  await reply(AGENT_ACTIONS_SUBMIT, { status: "accepted", eventId: input.eventId });
+  await request;
+  expect(JSON.parse(sent.mock.lastCall![0]).args).toEqual(args);
+  await expect(agentActions.submit({ ...args, context: "x".repeat(8001) })).rejects.toMatchObject({ code: "INVALID_ARGS" });
+});
+
+it("does not downgrade an action requiring context on an older host", async () => {
+  const available = agentActions.isAvailable({ requireContext: true });
+  hello([AGENT_ACTIONS_AVAILABLE, AGENT_ACTIONS_SUBMIT]);
+  expect(await available).toBe(false);
+  await expect(agentActions.submit({ ...input, context: "data" })).rejects.toMatchObject({ code: "NOT_SUPPORTED" });
+  expect(sent).toHaveBeenCalledTimes(1);
+});
